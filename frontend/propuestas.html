@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Propuestas - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link active">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+                <a href="clientes.html" class="navbar-link">Clientes</a>
+            </div>
+            <!-- BOTÓN DE PERFIL CON NOMBRE DEL USUARIO -->
+            <a href="perfil.html" id="navbar-perfil-btn" class="navbar-perfil-btn">👤 Perfil</a>
+        </div>
+    </nav>
+
+
+
+    <main class="main-content">
+        <div class="container">
+            <!-- HEADER SECTION -->
+            <div class="header-section">
+                <h1 class="page-title">Propuestas</h1>
+            </div>
+
+
+
+            <!-- SEARCH BAR -->
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Buscar por nombre o licitación" class="search-input">
+            </div>
+
+
+
+            <!-- TABLE CARD -->
+            <div class="card table-card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Licitación</th>
+                            <th>Monto</th>
+                            <th>Margen</th>
+                            <th>Cumplimiento</th>
+                            <th>Probabilidad</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-propuestas">
+                        <!-- Los datos se cargarán dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+
+
+
+            <!-- PAGINATION/MORE LINK -->
+            <div class="pagination-section">
+                <a href="#" class="more-link">Ver más →</a>
+            </div>
+        </div>
+    </main>
+
+
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/propuestas';
+
+
+
+        function formatearMoneda(monto) {
+            if (!monto) return '$0';
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 0
+            }).format(monto);
+        }
+
+
+
+        function calcularEstado(estado) {
+            if (!estado) return '<span class="estado-abierta">Pendiente</span>';
+            
+            const estadoLower = estado.toLowerCase().trim();
+            
+            if (estadoLower === 'enviada') {
+                return '<span class="estado-urgente"> Enviada</span>';
+            }
+            if (estadoLower === 'descartada') {
+                return '<span class="estado-cerrada"> Descartada</span>';
+            }
+            if (estadoLower === 'borrador') {
+                return '<span class="estado-proximo"> Borrador</span>';
+            }
+            return '<span class="estado-abierta">Pendiente</span>';
+        }
+
+
+
+        function crearBarra(porcentaje) {
+            const valor = parseFloat(porcentaje) || 0;
+            const color = valor >= 80 ? '#4CAF50' : valor >= 60 ? '#FFC107' : '#FF6B6B';
+            
+            return `<div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 60px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden;">
+                    <div style="width: ${valor}%; height: 100%; background: ${color}; border-radius: 3px;"></div>
+                </div>
+                <span style="font-size: 12px; color: rgba(255,255,255,0.7);">${valor}%</span>
+            </div>`;
+        }
+
+
+
+        async function cargarPropuestas() {
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    console.error('Error:', response.status);
+                    return;
+                }
+
+
+
+                const propuestas = await response.json();
+                console.log('Propuestas recibidas:', propuestas);
+                
+                const tbody = document.getElementById('tabla-propuestas');
+                tbody.innerHTML = '';
+                
+                if (propuestas.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No hay propuestas disponibles</td></tr>';
+                    return;
+                }
+
+
+
+                propuestas.forEach(prop => {
+                    const tr = document.createElement('tr');
+                    tr.className = 'table-row';
+                    tr.onclick = () => window.location.href = `propuesta_detalle.html?id=${prop.CVE_PROPUESTA}`;
+                    
+                    const nombre = prop.NOMBRE || 'Sin nombre';
+                    const licitacion = `LIC-${prop.CVE_LICITACION}`;
+                    const monto = formatearMoneda(prop.MONTO_TOTAL);
+                    const margen = `${prop.MARGEN_PORCENTAJE || 0}%`;
+                    const cumplimiento = prop.CUMPLIMIENTO_PORCENTAJE || 0;
+                    const probabilidad = prop.PROBABILIDAD_PORCENTAJE || 0;
+                    const estado = calcularEstado(prop.ESTADO);
+                    
+                    tr.innerHTML = `
+                        <td class="nombre-cell">
+                            <span class="folio-link">${nombre}</span>
+                        </td>
+                        <td class="cliente-cell">${licitacion}</td>
+                        <td class="monto-cell">${monto}</td>
+                        <td class="margen-cell">${margen}</td>
+                        <td class="barra-cell">${crearBarra(cumplimiento)}</td>
+                        <td class="barra-cell">${crearBarra(probabilidad)}</td>
+                        <td class="estado-cell">${estado}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+
+
+                console.log(`✅ ${propuestas.length} propuestas cargadas`);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                const tbody = document.getElementById('tabla-propuestas');
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">Error al cargar datos</td></tr>';
+            }
+        }
+
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar usuario
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            const logueado = localStorage.getItem('logueado');
+            
+            if (!logueado || !usuario.nombre) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Mostrar nombre del usuario en el botón
+            const botonPerfil = document.getElementById('navbar-perfil-btn');
+            if (botonPerfil && usuario.nombre) {
+                botonPerfil.textContent = `👤 ${usuario.nombre} ${usuario.apellido}`;
+            }
+
+
+            cargarPropuestas();
+            
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const rows = document.querySelectorAll('#tabla-propuestas tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    row.style.display = text.includes(searchTerm) ? '' : 'none';
+                });
+            });
+        });
+    </script>
+
+
+
+    <style>
+        /* === BOTÓN PERFIL EN NAVBAR === */
+        .navbar-perfil-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+
+        .navbar-perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+
+        /* === RESET Y FONDO MÁS OSCURO === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+
+
+        /* === NAVBAR HORIZONTAL (SIN VERDE) === */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+
+
+        .navbar-link:hover,
+        .navbar-link.active {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+
+
+        /* === MAIN CONTENT === */
+        .main-content {
+            margin-top: 90px;
+            padding-bottom: 60px;
+        }
+
+
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+
+
+        .header-section {
+            margin-bottom: 40px;
+        }
+
+
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+        }
+
+
+
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+
+
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+
+
+        .table-card {
+            padding: 0;
+        }
+
+
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+
+
+        .data-table thead {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+
+
+        .data-table th {
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+
+
+        .table-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+
+
+        .table-row:hover {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+
+
+        .data-table td {
+            padding: 14px 16px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+
+
+        .nombre-cell {
+            font-weight: 500;
+        }
+
+
+
+        .folio-link {
+            color: #6ba3d8;
+            text-decoration: none;
+        }
+
+
+
+        .cliente-cell {
+            color: rgba(255, 255, 255, 0.7);
+            max-width: 200px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+
+
+        .monto-cell {
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+        }
+
+
+
+        .margen-cell {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+
+
+        .barra-cell {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+
+
+        .estado-abierta {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+        }
+
+
+
+        .estado-proximo {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+
+
+        .estado-urgente {
+            background: rgba(76, 175, 80, 0.15);
+            color: #4CAF50;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+
+
+        .estado-cerrada {
+            background: rgba(255, 68, 68, 0.15);
+            color: #ff6b6b;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+
+
+        .empty-state {
+            text-align: center;
+            padding: 40px !important;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+
+
+        .pagination-section {
+            text-align: right;
+            margin-top: 20px;
+        }
+
+
+
+        .more-link {
+            color: #6ba3d8;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+
+
+
+        .more-link:hover {
+            color: #8ab5e0;
+        }
+
+
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalle de Licitación — LicitaPro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-logo">Licitapro</a>
+      <div class="navbar-menu">
+        <a href="licitaciones.html" class="navbar-link active">Licitaciones</a>
+        <a href="propuestas.html" class="navbar-link">Propuestas</a>
+        <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+        <a href="clientes.html" class="navbar-link">Clientes</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="header-section" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+          <h1 class="page-title" id="tituloLicitacion">Cargando...</h1>
+          <p style="color: rgba(255, 255, 255, 0.6); margin-top: 8px;" id="folioLicitacion">—</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <a href="licitaciones.html" style="display: inline-block; padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">← Volver</a>
+        </div>
+      </div>
+
+      <div id="infoContainer"></div>
+
+      <div style="margin-top: 40px;">
+        <h2 style="font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 20px;">Propuestas Recibidas</h2>
+        <div id="propuestasContainer"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Licitapro</p>
+  </footer>
+
+  <script>
+    function formatearFecha(fecha) {
+      if (!fecha) return 'N/A';
+      const date = new Date(fecha);
+      return date.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function formatearMoneda(valor) {
+      if (!valor) return '$0.00';
+      return new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN',
+        minimumFractionDigits: 0
+      }).format(valor);
+    }
+
+    async function cargarDetalle() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const licId = params.get('id');
+
+        if (!licId) {
+          document.getElementById('infoContainer').innerHTML = '<p style="color: #ff6b6b;">Error: No se especificó licitación</p>';
+          return;
+        }
+
+        const response = await fetch(`http://localhost:5000/api/licitaciones/${licId}`);
+        if (!response.ok) throw new Error('No encontrado');
+        const lic = await response.json();
+
+        document.getElementById('tituloLicitacion').textContent = lic.TITULO;
+        document.getElementById('folioLicitacion').textContent = `Folio: ${lic.FOLIO}`;
+
+        const hoy = new Date();
+        const cierre = new Date(lic.FECHA_CIERRE);
+        const diferencia = Math.ceil((cierre - hoy) / (1000 * 60 * 60 * 24));
+        
+        let estadoBadge = '';
+        if (diferencia < 0) {
+          estadoBadge = '<span style="background: rgba(100, 100, 100, 0.15); color: #aaa; padding: 6px 12px; border-radius: 12px; font-size: 13px;">CERRADA</span>';
+        } else if (diferencia === 0) {
+          estadoBadge = '<span style="background: rgba(255, 68, 68, 0.15); color: #ff6b6b; padding: 6px 12px; border-radius: 12px; font-size: 13px;">CIERRA HOY</span>';
+        } else if (diferencia <= 7) {
+          estadoBadge = `<span style="background: rgba(255, 193, 7, 0.15); color: #ffc107; padding: 6px 12px; border-radius: 12px; font-size: 13px;">Cierra en ${diferencia} días</span>`;
+        } else {
+          estadoBadge = '<span style="background: rgba(76, 175, 80, 0.15); color: #4CAF50; padding: 6px 12px; border-radius: 12px; font-size: 13px;">ABIERTA</span>';
+        }
+
+        const infoHTML = `
+          <div class="card" style="padding: 20px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+              <div>
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Cliente</h3>
+                <p style="color: white; font-size: 16px; margin-bottom: 20px;">${lic.CLIENTE}</p>
+
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Folio</h3>
+                <p style="color: #6ba3d8; font-size: 16px; margin-bottom: 20px;">${lic.FOLIO}</p>
+
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Estado</h3>
+                <p style="margin-bottom: 20px;">${estadoBadge}</p>
+
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Presupuesto</h3>
+                <p style="color: #4CAF50; font-size: 18px; font-weight: 600;">${formatearMoneda(lic.PRESUPUESTO)}</p>
+              </div>
+
+              <div>
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Fecha de Cierre</h3>
+                <p style="color: white; font-size: 16px; margin-bottom: 20px;">${formatearFecha(lic.FECHA_CIERRE)}</p>
+
+                <h3 style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Descripción</h3>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 14px; line-height: 1.6;">${lic.DESCRIPCION}</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('infoContainer').innerHTML = infoHTML;
+        await cargarPropuestas(licId);
+
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('infoContainer').innerHTML = `<p style="color: #ff6b6b;">Error al cargar los datos: ${error.message}</p>`;
+      }
+    }
+
+    async function cargarPropuestas(licId) {
+      try {
+        const response = await fetch(`http://localhost:5000/api/licitaciones/${licId}/propuestas`);
+        const propuestas = await response.json();
+
+        if (!propuestas || propuestas.length === 0) {
+          document.getElementById('propuestasContainer').innerHTML = `
+            <div class="card" style="padding: 20px; text-align: center; color: rgba(255, 255, 255, 0.4);">
+              No hay propuestas registradas para esta licitación
+            </div>
+          `;
+          return;
+        }
+
+        let html = '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">';
+
+        propuestas.forEach(prop => {
+          html += `
+            <div class="card" style="padding: 20px;">
+              <h4 style="color: white; font-size: 16px; margin-bottom: 12px;">${prop.NOMBRE}</h4>
+              <div style="margin-bottom: 12px;">
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">Monto Total</p>
+                <p style="color: #6ba3d8; font-size: 18px; font-weight: 600;">${formatearMoneda(prop.MONTO_TOTAL)}</p>
+              </div>
+              <div style="margin-bottom: 12px;">
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">Margen</p>
+                <p style="color: white;">${(prop.MARGEN_PORCENTAJE || 0).toFixed(2)}%</p>
+              </div>
+              <div style="margin-bottom: 12px;">
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">Cumplimiento</p>
+                <p style="color: #4CAF50;">${(prop.CUMPLIMIENTO_PORCENTAJE || 0).toFixed(2)}%</p>
+              </div>
+              <div>
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px;">Estado</p>
+                <p style="color: #ffc107;">${prop.ESTADO}</p>
+              </div>
+            </div>
+          `;
+        });
+
+        html += '</div>';
+        document.getElementById('propuestasContainer').innerHTML = html;
+
+      } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('propuestasContainer').innerHTML = '<p style="color: #ff6b6b;">Error al cargar propuestas</p>';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', cargarDetalle);
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #050a0f;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 1000;
+      height: 70px;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar-logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .navbar-menu {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .navbar-link {
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 4px;
+    }
+
+    .navbar-link:hover,
+    .navbar-link.active {
+      color: white;
+      border-bottom-color: #5a9fd4;
+    }
+
+    .main-content {
+      margin-top: 90px;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .header-section {
+      margin-bottom: 40px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin: 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+    }
+  </style>
+</body>
+</html>

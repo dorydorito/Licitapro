@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Licitación — LicitaPro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- NAVBAR HORIZONTAL -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-logo">Licitapro</a>
+      <div class="navbar-menu">
+        <a href="licitaciones.html" class="navbar-link active">Licitaciones</a>
+        <a href="propuestas.html" class="navbar-link">Propuestas</a>
+        <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+        <a href="clientes.html" class="navbar-link">Clientes</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <!-- HEADER SECTION -->
+      <div class="header-section">
+        <h1 class="page-title">Crear Licitación</h1>
+      </div>
+
+      <div id="alert-container"></div>
+
+      <!-- FORM CARD -->
+      <div class="card table-card">
+        <form id="licitacionForm" style="padding: 20px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Folio</label>
+              <input type="text" id="folio" placeholder="LIC-2025-001" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Cliente</label>
+              <div class="custom-select-wrapper">
+                <select id="cliente" required class="custom-select">
+                  <option value="">-- Seleccionar --</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Título</label>
+            <input type="text" id="titulo" placeholder="Descripción del proyecto" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Descripción</label>
+            <textarea id="descripcion" placeholder="Detalles..." style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; min-height: 80px; resize: vertical; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;"></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Fecha de Publicación</label>
+              <input type="date" id="fecha_publicacion" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Fecha de Cierre</label>
+              <input type="date" id="fecha_cierre" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Presupuesto Mínimo</label>
+              <input type="number" id="presupuesto_minimo" placeholder="0.00" step="0.01" min="0" style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Presupuesto Máximo</label>
+              <input type="number" id="presupuesto_maximo" placeholder="0.00" step="0.01" min="0" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Sector</label>
+              <div class="custom-select-wrapper">
+                <select id="sector" class="custom-select">
+                  <option value="">-- Seleccionar --</option>
+                  <option value="Construcción">Construcción</option>
+                  <option value="Servicios">Servicios</option>
+                  <option value="Suministros">Suministros</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Estado</label>
+              <div class="custom-select-wrapper">
+                <select id="estado" required class="custom-select">
+                  <option value="Abierta">Abierta</option>
+                  <option value="Cerrada">Cerrada</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+            <a href="licitaciones.html" style="display: inline-block; padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Cancelar</a>
+            <button type="submit" style="display: inline-block; padding: 12px 24px; background: rgba(90, 159, 212, 0.2); border: 1px solid #5a9fd4; color: #6ba3d8; text-decoration: none; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; border-radius: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">Guardar Licitación</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Licitapro</p>
+  </footer>
+
+  <script>
+    async function cargarClientes() {
+      try {
+        const response = await fetch('http://localhost:5000/api/clientes');
+        const data = await response.json();
+        const select = document.getElementById('cliente');
+        data.forEach(cliente => {
+          const option = document.createElement('option');
+          option.value = cliente.CVE_CLIENTE;
+          option.textContent = cliente.ALIAS || cliente.RAZON_SOCIAL;
+          select.appendChild(option);
+        });
+      } catch (error) {
+        console.error('Error:', error);
+      }
+    }
+
+    function mostrarAlerta(mensaje, tipo) {
+      const container = document.getElementById('alert-container');
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.style.cssText = tipo === 'success' 
+        ? 'background: rgba(76, 175, 80, 0.15); border-color: #4ade80; color: #4ade80; margin-bottom: 20px; padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;'
+        : 'background: rgba(255, 107, 107, 0.15); border-color: #ff6b6b; color: #ff6b6b; margin-bottom: 20px; padding: 12px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;';
+      div.textContent = mensaje;
+      container.innerHTML = '';
+      container.appendChild(div);
+      setTimeout(() => div.remove(), 4000);
+    }
+
+    document.getElementById('licitacionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const datos = {
+        folio: document.getElementById('folio').value,
+        cve_cliente: document.getElementById('cliente').value,
+        titulo: document.getElementById('titulo').value,
+        descripcion: document.getElementById('descripcion').value,
+        fecha_publicacion: document.getElementById('fecha_publicacion').value,
+        fecha_cierre: document.getElementById('fecha_cierre').value,
+        presupuesto_minimo: parseFloat(document.getElementById('presupuesto_minimo').value) || 0,
+        presupuesto_maximo: parseFloat(document.getElementById('presupuesto_maximo').value),
+        sector: document.getElementById('sector').value,
+        estado: document.getElementById('estado').value
+      };
+
+      try {
+        const response = await fetch('http://localhost:5000/api/licitaciones', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+
+        const resultado = await response.json();
+
+        if (response.ok) {
+          mostrarAlerta('✓ Licitación creada con éxito', 'success');
+          setTimeout(() => { window.location.href = 'licitaciones.html'; }, 1200);
+        } else {
+          mostrarAlerta(`Error: ${resultado.error}`, 'error');
+        }
+      } catch (error) {
+        mostrarAlerta(`Error de conexión: ${error.message}`, 'error');
+      }
+    });
+
+    cargarClientes();
+    const hoy = new Date().toISOString().split('T')[0];
+    document.getElementById('fecha_publicacion').setAttribute('min', hoy);
+    document.getElementById('fecha_cierre').setAttribute('min', hoy);
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #050a0f;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 1000;
+      height: 70px;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .navbar-logo {
+      font-size: 20px;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .navbar-menu {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+
+    .navbar-link {
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+      border-bottom: 2px solid transparent;
+      padding-bottom: 4px;
+    }
+
+    .navbar-link:hover,
+    .navbar-link.active {
+      color: white;
+      border-bottom-color: #5a9fd4;
+    }
+
+    .main-content {
+      margin-top: 90px;
+      padding-bottom: 60px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+    }
+
+    .header-section {
+      margin-bottom: 40px;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin: 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .table-card {
+      padding: 0;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 40px 0;
+      color: rgba(255, 255, 255, 0.2);
+      font-size: 13px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+
+    /* Custom Select Styles */
+    .custom-select-wrapper {
+      position: relative;
+      width: 100%;
+    }
+
+    .custom-select {
+      width: 100%;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.7)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 20px;
+      padding-right: 36px;
+    }
+
+    .custom-select:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.9)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    }
+
+    .custom-select:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .custom-select option {
+      background: #0a0f17;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 8px;
+    }
+  </style>
+</body>
+</html>

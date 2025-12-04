@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crear Propuesta — LicitaPro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-container">
+      <a href="index.html" class="navbar-logo">Licitapro</a>
+      <div class="navbar-menu">
+        <a href="licitaciones.html" class="navbar-link active">Licitaciones</a>
+        <a href="propuestas.html" class="navbar-link">Propuestas</a>
+        <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+        <a href="clientes.html" class="navbar-link">Clientes</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="header-section">
+        <h1 class="page-title">Crear Propuesta</h1>
+      </div>
+      <div id="alert-container"></div>
+
+      <!-- PASO 1: BUSCAR LICITACIÓN -->
+      <div id="paso1" class="card" style="padding: 20px; margin-bottom: 20px;">
+        <h2 style="color: white; margin-bottom: 16px; font-size: 1.3rem;">Paso 1: Selecciona una Licitación</h2>
+        <div style="display: flex; gap: 12px;">
+          <input type="text" id="buscarFolio" placeholder="Ingresa el folio de la licitación..." style="flex: 1; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+          <button type="button" id="btnBuscar" style="padding: 12px 24px; background: rgba(90, 159, 212, 0.2); border: 1px solid #5a9fd4; color: #6ba3d8; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 12px;">Buscar</button>
+        </div>
+        <div id="licitacionesBuscadas" style="margin-top: 16px;"></div>
+      </div>
+
+      <!-- PASO 2: FORMULARIO (OCULTO INICIALMENTE) -->
+      <div id="paso2" style="display: none;">
+        <div class="card" style="padding: 20px;">
+          <h2 style="color: white; margin-bottom: 16px; font-size: 1.3rem;">Paso 2: Datos de la Propuesta</h2>
+          <form id="propuestaForm">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Licitación Seleccionada</label>
+                <input type="text" id="licitacionInfo" readonly style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Nombre de Propuesta</label>
+                <input type="text" id="nombre" placeholder="Nombre" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Monto Total</label>
+                <input type="number" id="monto_total" placeholder="0.00" step="0.01" min="0" required style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Margen %</label>
+                <input type="number" id="margen_porcentaje" placeholder="0" step="0.01" min="0" max="100" style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Cumplimiento %</label>
+                <input type="number" id="cumplimiento_porcentaje" placeholder="0" step="0.01" min="0" max="100" style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Probabilidad %</label>
+                <input type="number" id="probabilidad_porcentaje" placeholder="0" step="0.01" min="0" max="100" style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+              </div>
+              <div>
+                <label style="display: block; margin-bottom: 6px; color: rgba(255, 255, 255, 0.7); font-size: 14px;">Estado</label>
+                <select id="estado" style="width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; cursor: pointer;">
+                  <option value="borrador">Borrador</option>
+                  <option value="enviada">Enviada</option>
+                  <option value="descartada">Descartada</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 20px;">
+              <button type="button" id="btnAtras" style="padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: rgba(255, 255, 255, 0.8); font-size: 14px; font-weight: 600; cursor: pointer;">← Atrás</button>
+              <button type="submit" id="btnGuardar" style="padding: 12px 24px; background: rgba(90, 159, 212, 0.2); border: 1px solid #5a9fd4; color: #6ba3d8; font-size: 14px; font-weight: 600; cursor: pointer; border-radius: 12px;">Guardar Propuesta</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Licitapro</p>
+  </footer>
+
+  <script>
+    let licIdSeleccionado = null;
+
+    function mostrarAlerta(msg, tipo) {
+      const div = document.createElement('div');
+      div.style.cssText = tipo === 'success' 
+        ? 'background: rgba(76, 175, 80, 0.15); border: 1px solid #4ade80; color: #4ade80; padding: 12px; border-radius: 12px; margin-bottom: 20px; text-align: center;'
+        : 'background: rgba(255, 107, 107, 0.15); border: 1px solid #ff6b6b; color: #ff6b6b; padding: 12px; border-radius: 12px; margin-bottom: 20px; text-align: center;';
+      div.textContent = msg;
+      document.getElementById('alert-container').innerHTML = '';
+      document.getElementById('alert-container').appendChild(div);
+    }
+
+    // BUSCAR LICITACIONES
+    document.getElementById('btnBuscar').addEventListener('click', async () => {
+      const folio = document.getElementById('buscarFolio').value.trim();
+      
+      if (!folio) {
+        mostrarAlerta('❌ Ingresa un folio', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('http://localhost:5000/api/licitaciones');
+        const licitaciones = await response.json();
+
+        const resultados = licitaciones.filter(lic => 
+          lic.FOLIO.toLowerCase().includes(folio.toLowerCase())
+        );
+
+        if (resultados.length === 0) {
+          mostrarAlerta('❌ No se encontraron licitaciones con ese folio', 'error');
+          return;
+        }
+
+        let html = '<div style="display: grid; gap: 12px; margin-top: 16px;">';
+        resultados.forEach(lic => {
+          html += `
+            <div style="background: rgba(90, 159, 212, 0.1); border: 1px solid #5a9fd4; padding: 16px; border-radius: 12px; cursor: pointer; transition: all 0.2s;" onclick="seleccionarLicitacion(${lic.CVE_LICITACION}, '${lic.FOLIO}', '${lic.TITULO}')">
+              <p style="color: #6ba3d8; font-weight: 600; margin-bottom: 4px;">📋 ${lic.FOLIO}</p>
+              <p style="color: white; font-size: 14px;">${lic.TITULO}</p>
+              <p style="color: rgba(255, 255, 255, 0.6); font-size: 13px;">${lic.CLIENTE}</p>
+            </div>
+          `;
+        });
+        html += '</div>';
+
+        document.getElementById('licitacionesBuscadas').innerHTML = html;
+        mostrarAlerta(`✓ Se encontraron ${resultados.length} resultado(s)`, 'success');
+
+      } catch (error) {
+        mostrarAlerta(`❌ Error: ${error.message}`, 'error');
+      }
+    });
+
+    // SELECCIONAR LICITACIÓN
+    function seleccionarLicitacion(id, folio, titulo) {
+      licIdSeleccionado = id;
+      document.getElementById('licitacionInfo').value = `${folio} - ${titulo}`;
+      document.getElementById('paso1').style.display = 'none';
+      document.getElementById('paso2').style.display = 'block';
+      mostrarAlerta('✓ Licitación seleccionada', 'success');
+      window.scrollTo(0, 0);
+    }
+
+    // BOTÓN ATRÁS
+    document.getElementById('btnAtras').addEventListener('click', () => {
+      document.getElementById('paso1').style.display = 'block';
+      document.getElementById('paso2').style.display = 'none';
+      licIdSeleccionado = null;
+      document.getElementById('propuestaForm').reset();
+    });
+
+    // ENVIAR FORMULARIO
+    document.getElementById('propuestaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!licIdSeleccionado) {
+        mostrarAlerta('❌ Selecciona una licitación', 'error');
+        return;
+      }
+
+      const datos = {
+        nombre: document.getElementById('nombre').value,
+        cve_licitacion: licIdSeleccionado,
+        monto_total: parseFloat(document.getElementById('monto_total').value),
+        margen_porcentaje: parseFloat(document.getElementById('margen_porcentaje').value) || 0,
+        cumplimiento_porcentaje: parseFloat(document.getElementById('cumplimiento_porcentaje').value) || 0,
+        probabilidad_porcentaje: parseFloat(document.getElementById('probabilidad_porcentaje').value) || 0,
+        estado: document.getElementById('estado').value
+      };
+
+      try {
+        const res = await fetch('http://localhost:5000/api/propuestas', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(datos)
+        });
+
+        const json = await res.json();
+
+        if (res.ok) {
+          mostrarAlerta('✓ ¡Propuesta creada!', 'success');
+          setTimeout(() => window.location.href = 'propuestas.html', 1500);
+        } else {
+          mostrarAlerta(`❌ ${json.error}`, 'error');
+        }
+      } catch (err) {
+        mostrarAlerta(`❌ Error: ${err.message}`, 'error');
+      }
+    });
+
+    // ENTER para buscar
+    document.getElementById('buscarFolio').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') document.getElementById('btnBuscar').click();
+    });
+  </script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #050a0f; color: white; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    .navbar { position: fixed; top: 0; left: 0; right: 0; background: linear-gradient(135deg, #0a0f17 0%, #131820 100%); border-bottom: 1px solid rgba(255, 255, 255, 0.08); z-index: 1000; height: 70px; display: flex; align-items: center; }
+    .navbar-container { width: 100%; max-width: 1400px; margin: 0 auto; padding: 0 40px; display: flex; justify-content: space-between; align-items: center; }
+    .navbar-logo { font-size: 20px; font-weight: 700; color: white; text-decoration: none; }
+    .navbar-menu { display: flex; gap: 30px; align-items: center; }
+    .navbar-link { color: rgba(255, 255, 255, 0.6); text-decoration: none; font-size: 14px; font-weight: 500; }
+    .main-content { margin-top: 90px; padding-bottom: 60px; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 40px; }
+    .header-section { margin-bottom: 40px; }
+    .page-title { font-size: 2.5rem; font-weight: 700; color: white; }
+    .card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; }
+    .footer { text-align: center; padding: 40px 0; color: rgba(255, 255, 255, 0.2); font-size: 13px; }
+
+    /* ESTILOS PARA SELECT OSCURO */
+    select {
+      color-scheme: dark;
+    }
+
+    select option {
+      background: #1a1f2e;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 8px;
+    }
+
+    select option:checked {
+      background: rgba(90, 159, 212, 0.4);
+      color: #6ba3d8;
+    }
+
+    select:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    select:focus {
+      outline: none;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.08) !important;
+      border-color: rgba(255, 255, 255, 0.2) !important;
+    }
+  </style>
+</body>
+</html>

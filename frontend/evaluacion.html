@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL (SIN ADMINISTRACIÓN) -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link active">Evaluación</a>
+                <a href="clientes.html" class="navbar-link">Clientes</a>
+            </div>
+            <!-- BOTÓN DE PERFIL CON NOMBRE DEL USUARIO -->
+            <a href="perfil.html" id="navbar-perfil-btn" class="navbar-perfil-btn">👤 Perfil</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- HEADER SECTION -->
+            <div class="header-section">
+                <h1 class="page-title">Evaluación de Propuestas</h1>
+            </div>
+
+            <!-- SEARCH BAR -->
+            <div class="search-container">
+                <input type="text" id="search-input" placeholder="Buscar por nombre de propuesta" class="search-input">
+            </div>
+
+            <!-- PROPUESTAS CARDS -->
+            <div id="propuestas-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 20px;">
+                <!-- Las propuestas se cargarán dinámicamente -->
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api/propuestas';
+
+        function formatearMoneda(monto) {
+            if (!monto) return '$0';
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 0
+            }).format(monto);
+        }
+
+        function getColorPuntaje(puntaje) {
+            if (puntaje >= 80) return '#4CAF50';
+            if (puntaje >= 60) return '#FFC107';
+            return '#FF6B6B';
+        }
+
+        function crearBarra(valor, max = 100) {
+            const porcentaje = (valor / max) * 100;
+            const color = getColorPuntaje(valor);
+            return `<div style="display: flex; align-items: center; gap: 8px; margin: 8px 0;">
+                <div style="width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                    <div style="width: ${porcentaje}%; height: 100%; background: ${color}; border-radius: 4px;"></div>
+                </div>
+                <span style="font-size: 13px; color: rgba(255,255,255,0.7); min-width: 45px;">${valor.toFixed(1)}%</span>
+            </div>`;
+        }
+
+        async function cargarPropuestas() {
+            try {
+                const response = await fetch(API_URL);
+                
+                if (!response.ok) {
+                    console.error('Error:', response.status);
+                    return;
+                }
+
+                const propuestas = await response.json();
+                const container = document.getElementById('propuestas-container');
+                container.innerHTML = '';
+                
+                if (propuestas.length === 0) {
+                    container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: rgba(255, 255, 255, 0.4); padding: 40px;">No hay propuestas disponibles</p>';
+                    return;
+                }
+
+                propuestas.forEach(prop => {
+                    const card = document.createElement('div');
+                    card.className = 'propuesta-card';
+                    card.style.cssText = `
+                        background: rgba(255, 255, 255, 0.02);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        border-radius: 12px;
+                        padding: 20px;
+                        transition: all 0.2s;
+                    `;
+
+                    const puntajePromedio = (
+                        (prop.MARGEN_PORCENTAJE || 0) * 0.4 +
+                        (prop.CUMPLIMIENTO_PORCENTAJE || 0) * 0.3 +
+                        (prop.PROBABILIDAD_PORCENTAJE || 0) * 0.3
+                    );
+
+                    card.innerHTML = `
+                        <h3 style="color: white; margin-bottom: 15px; font-size: 1.1rem; font-weight: 600;">${prop.NOMBRE}</h3>
+                        
+                        <div style="background: rgba(90, 159, 212, 0.1); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                            <p style="color: #6ba3d8; font-size: 13px; margin: 0;">Monto Total</p>
+                            <p style="color: white; font-size: 1.2rem; font-weight: 600; margin: 0;">${formatearMoneda(prop.MONTO_TOTAL)}</p>
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;">Margen (40%)</p>
+                            ${crearBarra(prop.MARGEN_PORCENTAJE || 0, 100)}
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;">Cumplimiento (30%)</p>
+                            ${crearBarra(prop.CUMPLIMIENTO_PORCENTAJE || 0, 100)}
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;">Probabilidad (30%)</p>
+                            ${crearBarra(prop.PROBABILIDAD_PORCENTAJE || 0, 100)}
+                        </div>
+
+                        <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px; border-left: 3px solid #4CAF50;">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; margin: 0 0 8px 0; text-transform: uppercase; letter-spacing: 0.5px;">Puntaje Ponderado</p>
+                            <p style="color: #4CAF50; font-size: 1.4rem; font-weight: 700; margin: 0;">${puntajePromedio.toFixed(1)}</p>
+                        </div>
+
+                        <div style="margin-top: 15px; display: flex; gap: 10px;">
+                            <a href="propuesta_detalle.html?id=${prop.CVE_PROPUESTA}" style="flex: 1; padding: 10px; background: rgba(90, 159, 212, 0.15); border: 1px solid #5a9fd4; color: #6ba3d8; text-decoration: none; text-align: center; border-radius: 8px; font-size: 13px; font-weight: 600; transition: all 0.2s;"> Ver Detalle</a>
+                        </div>
+                    `;
+
+                    card.addEventListener('mouseenter', () => {
+                        card.style.background = 'rgba(255, 255, 255, 0.04)';
+                        card.style.borderColor = 'rgba(90, 159, 212, 0.3)';
+                    });
+
+                    card.addEventListener('mouseleave', () => {
+                        card.style.background = 'rgba(255, 255, 255, 0.02)';
+                        card.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                    });
+
+                    container.appendChild(card);
+                });
+
+                console.log(`✅ ${propuestas.length} propuestas cargadas`);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                const container = document.getElementById('propuestas-container');
+                container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #ff6b6b;">Error al cargar las propuestas</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar usuario
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            const logueado = localStorage.getItem('logueado');
+            
+            if (!logueado || !usuario.nombre) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Mostrar nombre del usuario en el botón
+            const botonPerfil = document.getElementById('navbar-perfil-btn');
+            if (botonPerfil && usuario.nombre) {
+                botonPerfil.textContent = `👤 ${usuario.nombre} ${usuario.apellido}`;
+            }
+
+            cargarPropuestas();
+            
+            const searchInput = document.getElementById('search-input');
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const cards = document.querySelectorAll('.propuesta-card');
+                
+                cards.forEach(card => {
+                    const text = card.textContent.toLowerCase();
+                    card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        });
+    </script>
+
+    <style>
+        /* === BOTÓN PERFIL EN NAVBAR === */
+        .navbar-perfil-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .navbar-perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* === RESET Y FONDO === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* === NAVBAR === */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .navbar-link:hover,
+        .navbar-link.active {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+        /* === MAIN CONTENT === */
+        .main-content {
+            margin-top: 90px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+        }
+
+        .search-container {
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+    </style>
+</body>
+</html>

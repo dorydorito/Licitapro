@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Cliente - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+                <a href="clientes.html" class="navbar-link active">Clientes</a>
+            </div>
+            <a href="perfil.html" id="navbar-perfil-btn" class="navbar-perfil-btn">👤 Perfil</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- HEADER CON BOTÓN VOLVER -->
+            <div class="header-section" style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 class="page-title">Detalle de Cliente</h1>
+                <a href="clientes.html" style="padding: 10px 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">← Volver</a>
+            </div>
+
+            <!-- INFORMACIÓN DEL CLIENTE -->
+            <div class="card" style="margin-bottom: 30px; padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.5rem;" id="nombre-cliente">--</h2>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">RFC</p>
+                        <p id="cliente-rfc" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Alias</p>
+                        <p id="cliente-alias" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Sector</p>
+                        <p id="cliente-sector" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Teléfono</p>
+                        <p id="cliente-telefono" style="color: white; font-size: 1rem; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Correo</p>
+                        <p id="cliente-correo" style="color: white; font-size: 1rem; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Estado</p>
+                        <p id="cliente-estado" style="color: #4CAF50; font-size: 1rem; font-weight: 600; margin: 0;">Activo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTACTOS -->
+            <div class="card" style="margin-bottom: 30px; padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.3rem;"> Contactos</h2>
+                
+                <!-- TABLA DE CONTACTOS -->
+                <div style="overflow-x: auto; margin-bottom: 20px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Nombre</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Puesto</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Teléfono</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Email</th>
+                                <th style="padding: 12px; text-align: center; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-contactos">
+                            <tr><td colspan="5" style="text-align: center; padding: 20px; color: rgba(255, 255, 255, 0.4);">Cargando contactos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FORMULARIO AGREGAR CONTACTO -->
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 20px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 1rem;"> Agregar Contacto</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                        <input type="text" id="input-contacto-nombre" placeholder="Nombre completo" maxlength="100" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-contacto-puesto" placeholder="Puesto/Cargo" maxlength="60" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-contacto-telefono" placeholder="Teléfono" maxlength="20" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="email" id="input-contacto-email" placeholder="Email" maxlength="100" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                    </div>
+
+                    <button onclick="agregarContacto()" style="width: 100%; margin-top: 15px; padding: 12px; background: rgba(76, 175, 80, 0.2); border: 1px solid #4CAF50; color: #4CAF50; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit;"> Agregar Contacto</button>
+                </div>
+            </div>
+
+            <!-- DIRECCIONES -->
+            <div class="card" style="padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.3rem;"> Direcciones</h2>
+                
+                <!-- TABLA DE DIRECCIONES -->
+                <div style="overflow-x: auto; margin-bottom: 20px;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: rgba(255, 255, 255, 0.02); border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Dirección</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Ciudad</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Estado</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Tipo</th>
+                                <th style="padding: 12px; text-align: left; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">CP</th>
+                                <th style="padding: 12px; text-align: center; color: rgba(255, 255, 255, 0.7); font-size: 13px; font-weight: 600;">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-direcciones">
+                            <tr><td colspan="6" style="text-align: center; padding: 20px; color: rgba(255, 255, 255, 0.4);">Cargando direcciones...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- FORMULARIO AGREGAR DIRECCIÓN -->
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 20px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 1rem;"> Agregar Dirección</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                        <input type="text" id="input-dir-calle" placeholder="Calle" maxlength="200" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px; grid-column: 1 / -1;">
+                        <input type="text" id="input-dir-numero" placeholder="Número Exterior" maxlength="20" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-dir-numero-int" placeholder="Número Interior" maxlength="20" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-dir-colonia" placeholder="Colonia/Barrio" maxlength="100" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-dir-cp" placeholder="Código Postal" maxlength="10" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-dir-ciudad" placeholder="Ciudad" maxlength="100" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <input type="text" id="input-dir-estado" placeholder="Estado" maxlength="100" style="padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit; font-size: 14px;">
+                        <select id="input-dir-tipo" style="padding: 10px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 6px; color: white; font-family: inherit; font-size: 14px; appearance: none; cursor: pointer;">
+                            <option value="" style="background: #050a0f; color: rgba(255, 255, 255, 0.6);">-- Seleccionar Tipo --</option>
+                            <option value="fiscal" style="background: #050a0f; color: white;">Fiscal</option>
+                            <option value="obra" style="background: #050a0f; color: white;">Obra</option>
+                            <option value="entrega" style="background: #050a0f; color: white;">Entrega</option>
+                        </select>
+                    </div>
+
+                    <button onclick="agregarDireccion()" style="width: 100%; margin-top: 15px; padding: 12px; background: rgba(76, 175, 80, 0.2); border: 1px solid #4CAF50; color: #4CAF50; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit;"> Agregar Dirección</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+    <script>
+        let clienteActual = null;
+
+        async function cargarCliente() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const id = params.get('id');
+
+                if (!id) {
+                    document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ ID de cliente no encontrado</p>';
+                    return;
+                }
+
+                const response = await fetch(`http://localhost:5000/api/clientes`);
+                const clientes = await response.json();
+                clienteActual = clientes.find(c => c.CVE_CLIENTE == id);
+
+                if (!clienteActual) {
+                    document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ Cliente no encontrado</p>';
+                    return;
+                }
+
+                document.getElementById('nombre-cliente').textContent = clienteActual.RAZON_SOCIAL;
+                document.getElementById('cliente-rfc').textContent = clienteActual.RFC;
+                document.getElementById('cliente-alias').textContent = clienteActual.ALIAS;
+                document.getElementById('cliente-sector').textContent = clienteActual.SECTOR;
+                document.getElementById('cliente-telefono').textContent = clienteActual.TELEFONO || '-';
+                document.getElementById('cliente-correo').textContent = clienteActual.CORREO || '-';
+
+                await cargarContactos();
+                await cargarDirecciones();
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ Error al cargar datos</p>';
+            }
+        }
+
+        async function cargarContactos() {
+            try {
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/contactos`);
+                const contactos = await response.json();
+                
+                const tbody = document.getElementById('tabla-contactos');
+                
+                if (!contactos || contactos.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: rgba(255, 255, 255, 0.4);">No hay contactos agregados</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                contactos.forEach(contacto => {
+                    html += `
+                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+                            <td style="padding: 12px; color: white;">${contacto.NOMBRE || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${contacto.PUESTO || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${contacto.TELEFONO || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${contacto.EMAIL || '-'}</td>
+                            <td style="padding: 12px; text-align: center;">
+                                <button onclick="eliminarContacto(${contacto.CVE_CONTACTO})" style="padding: 4px 12px; background: rgba(255, 68, 68, 0.15); border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">ELIMINAR</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function cargarDirecciones() {
+            try {
+                console.log(`🔍 Llamando a: http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/direcciones`);
+                
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/direcciones`);
+                console.log(`📡 Response status: ${response.status}`);
+                
+                const direcciones = await response.json();
+                console.log(`📋 Direcciones recibidas:`, direcciones);
+                
+                const tbody = document.getElementById('tabla-direcciones');
+                
+                if (!direcciones || direcciones.length === 0) {
+                    console.log('⚠️ No hay direcciones');
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: rgba(255, 255, 255, 0.4);">No hay direcciones agregadas</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                direcciones.forEach((dir, idx) => {
+                    console.log(`Dirección ${idx + 1}:`, dir);
+                    
+                    const tipoLabel = dir.TIPO ? dir.TIPO.charAt(0).toUpperCase() + dir.TIPO.slice(1) : '-';
+                    const calle = `${dir.CALLE || ''} ${dir.NUM_EXT || ''} ${dir.NUM_INT ? 'Int. ' + dir.NUM_INT : ''}`.trim();
+                    
+                    html += `
+                        <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.04);">
+                            <td style="padding: 12px; color: white;">${calle || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${dir.CIUDAD || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${dir.ESTADO || '-'}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${tipoLabel}</td>
+                            <td style="padding: 12px; color: rgba(255, 255, 255, 0.7);">${dir.CP || '-'}</td>
+                            <td style="padding: 12px; text-align: center;">
+                                <button onclick="eliminarDireccion(${dir.CVE_DIRECCION})" style="padding: 4px 12px; background: rgba(255, 68, 68, 0.15); border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer;">ELIMINAR</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tbody.innerHTML = html;
+                console.log(`✅ ${direcciones.length} direcciones mostradas`);
+                
+            } catch (error) {
+                console.error('❌ Error en cargarDirecciones:', error);
+            }
+        }
+
+        async function agregarContacto() {
+            const nombre = document.getElementById('input-contacto-nombre').value.trim();
+            const puesto = document.getElementById('input-contacto-puesto').value.trim();
+            const telefono = document.getElementById('input-contacto-telefono').value.trim();
+            const email = document.getElementById('input-contacto-email').value.trim();
+
+            if (!nombre) {
+                alert('❌ El nombre es requerido');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/contactos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        nombre: nombre.substring(0, 100),
+                        puesto: puesto.substring(0, 60),
+                        telefono: telefono.substring(0, 20),
+                        email: email.substring(0, 100)
+                    })
+                });
+
+                if (response.ok) {
+                    alert('✅ Contacto agregado');
+                    document.getElementById('input-contacto-nombre').value = '';
+                    document.getElementById('input-contacto-puesto').value = '';
+                    document.getElementById('input-contacto-telefono').value = '';
+                    document.getElementById('input-contacto-email').value = '';
+                    await cargarContactos();
+                } else {
+                    alert('❌ Error al agregar contacto');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error');
+            }
+        }
+
+        async function eliminarContacto(contactoId) {
+            if (!confirm('¿Eliminar este contacto?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/contactos/${contactoId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('✅ Contacto eliminado');
+                    await cargarContactos();
+                } else {
+                    alert('❌ Error al eliminar');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function agregarDireccion() {
+            const calle = document.getElementById('input-dir-calle').value.trim();
+            const numero = document.getElementById('input-dir-numero').value.trim();
+            const numeroInt = document.getElementById('input-dir-numero-int').value.trim();
+            const colonia = document.getElementById('input-dir-colonia').value.trim();
+            const cp = document.getElementById('input-dir-cp').value.trim();
+            const ciudad = document.getElementById('input-dir-ciudad').value.trim();
+            const estado = document.getElementById('input-dir-estado').value.trim();
+            const tipo = document.getElementById('input-dir-tipo').value;
+
+            if (!calle || !ciudad) {
+                alert('❌ Calle y ciudad son requeridos');
+                return;
+            }
+
+            if (!tipo) {
+                alert('❌ Debe seleccionar un tipo de dirección');
+                return;
+            }
+
+            try {
+                console.log('📤 Enviando dirección:', { calle, numero, numeroInt, colonia, cp, ciudad, estado, tipo });
+                
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/direcciones`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        calle: calle.substring(0, 200),
+                        numero: numero.substring(0, 20),
+                        numero_int: numeroInt.substring(0, 20),
+                        colonia: colonia.substring(0, 100),
+                        cp: cp.substring(0, 10),
+                        ciudad: ciudad.substring(0, 100),
+                        estado: estado.substring(0, 100),
+                        tipo
+                    })
+                });
+
+                console.log(`Response status: ${response.status}`);
+
+                if (response.ok) {
+                    alert('✅ Dirección agregada correctamente');
+                    
+                    document.getElementById('input-dir-calle').value = '';
+                    document.getElementById('input-dir-numero').value = '';
+                    document.getElementById('input-dir-numero-int').value = '';
+                    document.getElementById('input-dir-colonia').value = '';
+                    document.getElementById('input-dir-cp').value = '';
+                    document.getElementById('input-dir-ciudad').value = '';
+                    document.getElementById('input-dir-estado').value = '';
+                    document.getElementById('input-dir-tipo').value = '';
+                    
+                    console.log('🔄 Recargando direcciones...');
+                    await cargarDirecciones();
+                    console.log('✅ Direcciones recargadas');
+                    
+                } else {
+                    const err = await response.json();
+                    alert(`❌ Error: ${err.error || 'Error desconocido'}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al procesar la solicitud');
+            }
+        }
+
+        async function eliminarDireccion(direccionId) {
+            if (!confirm('¿Eliminar esta dirección?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/clientes/${clienteActual.CVE_CLIENTE}/direcciones/${direccionId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('✅ Dirección eliminada');
+                    await cargarDirecciones();
+                } else {
+                    alert('❌ Error al eliminar');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            if (!usuario.nombre) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const botonPerfil = document.getElementById('navbar-perfil-btn');
+            if (botonPerfil) {
+                botonPerfil.textContent = `👤 ${usuario.nombre} ${usuario.apellido}`;
+            }
+
+            cargarCliente();
+        });
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .navbar-link:hover,
+        .navbar-link.active {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+        .navbar-perfil-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .navbar-perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 90px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+
+        input, select {
+            color-scheme: dark;
+        }
+
+        select option {
+            background: #050a0f;
+            color: white;
+        }
+    </style>
+</body>
+</html>

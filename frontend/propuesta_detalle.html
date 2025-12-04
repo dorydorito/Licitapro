@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Propuesta - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link active">Evaluación</a>
+                <a href="clientes.html" class="navbar-link">Clientes</a>
+            </div>
+            <a href="perfil.html" id="navbar-perfil-btn" class="navbar-perfil-btn">👤 Perfil</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- HEADER CON BOTÓN VOLVER -->
+            <div class="header-section" style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 class="page-title">Detalle de Propuesta</h1>
+                <a href="evaluacion.html" style="padding: 10px 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600;">← Volver</a>
+            </div>
+
+            <!-- PROPUESTA PRINCIPAL -->
+            <div class="card" style="margin-bottom: 30px; padding: 30px;">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                    <!-- INFORMACIÓN IZQUIERDA -->
+                    <div>
+                        <h2 id="nombre-propuesta" style="color: white; font-size: 1.8rem; margin-bottom: 20px;">--</h2>
+                        
+                        <div style="background: rgba(90, 159, 212, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <p style="color: #6ba3d8; font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Monto Total</p>
+                            <p id="monto-total" style="color: white; font-size: 1.5rem; font-weight: 700; margin: 0;">$0</p>
+                        </div>
+
+                        <div style="background: rgba(255, 255, 255, 0.02); padding: 15px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Estado Actual</p>
+                            <div style="display: flex; gap: 10px;">
+                                <button id="btn-estado-borrador" onclick="cambiarEstado('borrador')" style="flex: 1; padding: 8px; background: rgba(255, 193, 7, 0.15); border: 1px solid #ffc107; color: #ffc107; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;"> Borrador</button>
+                                <button id="btn-estado-enviada" onclick="cambiarEstado('enviada')" style="flex: 1; padding: 8px; background: rgba(76, 175, 80, 0.15); border: 1px solid #4CAF50; color: #4CAF50; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;"> Enviada</button>
+                                <button id="btn-estado-descartada" onclick="cambiarEstado('descartada')" style="flex: 1; padding: 8px; background: rgba(255, 68, 68, 0.15); border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;"> Descartada</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PUNTAJES DERECHA -->
+                    <div>
+                        <h3 style="color: white; margin-bottom: 15px; font-size: 1.1rem;">Evaluación</h3>
+                        
+                        <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 3px solid #4CAF50;">
+                            <p style="color: rgba(255, 255, 255, 0.7); font-size: 11px; margin: 0 0 8px 0; text-transform: uppercase;">Puntaje Ponderado</p>
+                            <p id="puntaje-ponderado" style="color: #4CAF50; font-size: 1.8rem; font-weight: 700; margin: 0;">0.0</p>
+                        </div>
+
+                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 10px;">
+                            <p style="color: rgba(255, 255, 255, 0.6); font-size: 11px; margin: 0 0 5px 0;">Margen (40%)</p>
+                            <p id="margen" style="color: white; font-weight: 600; margin: 0;">0%</p>
+                        </div>
+
+                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 10px;">
+                            <p style="color: rgba(255, 255, 255, 0.6); font-size: 11px; margin: 0 0 5px 0;">Cumplimiento (30%)</p>
+                            <p id="cumplimiento" style="color: white; font-weight: 600; margin: 0;">0%</p>
+                        </div>
+
+                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <p style="color: rgba(255, 255, 255, 0.6); font-size: 11px; margin: 0 0 5px 0;">Probabilidad (30%)</p>
+                            <p id="probabilidad" style="color: white; font-weight: 600; margin: 0;">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ITEMS DE LA PROPUESTA -->
+            <div class="card" style="margin-bottom: 30px; padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.3rem;"> Desglose de items</h2>
+                
+                <!-- LISTA DE ITEMS -->
+                <div id="items-container" style="display: grid; gap: 12px; margin-bottom: 20px;">
+                    <p style="color: rgba(255, 255, 255, 0.4); text-align: center;">Cargando items...</p>
+                </div>
+
+                <!-- TOTALES -->
+                <div style="background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px; border-left: 3px solid #4CAF50; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 14px; margin: 0;">Total Propuesta:</p>
+                        <p id="total-items" style="color: #4CAF50; font-size: 1.3rem; font-weight: 700; margin: 0;">$0</p>
+                    </div>
+                </div>
+
+                <!-- FORMULARIO AGREGAR ITEM -->
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 20px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <h3 style="color: white; margin-bottom: 15px; font-size: 1rem;"> Agregar Nuevo item</h3>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                        <div>
+                            <label style="display: block; color: rgba(255, 255, 255, 0.7); font-size: 12px; font-weight: 600; margin-bottom: 6px;">Descripción *</label>
+                            <input type="text" id="input-descripcion" placeholder="Ej: Consultoría técnica" style="width: 100%; padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: rgba(255, 255, 255, 0.7); font-size: 12px; font-weight: 600; margin-bottom: 6px;">Unidad *</label>
+                            <input type="text" id="input-unidad" placeholder="Ej: pza, m², servicio" value="pza" style="width: 100%; padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: rgba(255, 255, 255, 0.7); font-size: 12px; font-weight: 600; margin-bottom: 6px;">Cantidad *</label>
+                            <input type="number" id="input-cantidad" placeholder="0" value="1" min="1" step="0.01" style="width: 100%; padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit;">
+                        </div>
+
+                        <div>
+                            <label style="display: block; color: rgba(255, 255, 255, 0.7); font-size: 12px; font-weight: 600; margin-bottom: 6px;">Precio Unitario *</label>
+                            <input type="number" id="input-unitario" placeholder="0.00" value="0" min="0" step="0.01" style="width: 100%; padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; color: white; font-family: inherit;">
+                        </div>
+                    </div>
+
+                    <button onclick="agregarItem()" style="width: 100%; margin-top: 15px; padding: 12px; background: rgba(76, 175, 80, 0.2); border: 1px solid #4CAF50; color: #4CAF50; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: inherit;"> Agregar </button>
+                </div>
+            </div>
+
+            <!-- LICITACIÓN ASOCIADA -->
+            <div class="card" style="margin-bottom: 30px; padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.3rem;"> Licitación Asociada</h2>
+                
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Folio</p>
+                        <p id="licitacion-folio" style="color: #6ba3d8; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Cliente</p>
+                        <p id="licitacion-cliente" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Presupuesto Máximo</p>
+                        <p id="licitacion-presupuesto" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">$0</p>
+                    </div>
+                    <div>
+                        <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Fecha de Cierre</p>
+                        <p id="licitacion-cierre" style="color: white; font-size: 1.1rem; font-weight: 600; margin: 0;">--</p>
+                    </div>
+                </div>
+
+                <div style="background: rgba(255, 255, 255, 0.02); padding: 15px; border-radius: 8px; margin-top: 20px; border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; text-transform: uppercase; margin: 0 0 8px 0;">Descripción</p>
+                    <p id="licitacion-descripcion" style="color: rgba(255, 255, 255, 0.8); font-size: 14px; margin: 0; line-height: 1.6;">--</p>
+                </div>
+            </div>
+
+            <!-- COMPARACIÓN CON OTRAS PROPUESTAS -->
+            <div class="card" style="padding: 30px;">
+                <h2 style="color: white; margin-bottom: 20px; font-size: 1.3rem;"> Comparación de Propuestas</h2>
+                
+                <div id="comparacion-container" style="display: grid; gap: 15px;">
+                    <p style="color: rgba(255, 255, 255, 0.4); text-align: center;">Cargando...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+    <script>
+        let propuestaActual = null;
+        let licitacionActual = null;
+
+        function formatearMoneda(monto) {
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 0
+            }).format(monto);
+        }
+
+        function getColorEstado(estado) {
+            if (estado === 'enviada') return '#4CAF50';
+            if (estado === 'borrador') return '#ffc107';
+            return '#ff6b6b';
+        }
+
+        async function cargarPropuesta() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const id = params.get('id');
+
+                if (!id) {
+                    document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ ID de propuesta no encontrado</p>';
+                    return;
+                }
+
+                // Cargar propuesta
+                const response = await fetch(`http://localhost:5000/api/propuestas`);
+                const propuestas = await response.json();
+                propuestaActual = propuestas.find(p => p.CVE_PROPUESTA == id);
+
+                if (!propuestaActual) {
+                    document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ Propuesta no encontrada</p>';
+                    return;
+                }
+
+                // Cargar licitación
+                const licResponse = await fetch(`http://localhost:5000/api/licitaciones/${propuestaActual.CVE_LICITACION}`);
+                licitacionActual = await licResponse.json();
+
+                // Mostrar datos
+                document.getElementById('nombre-propuesta').textContent = propuestaActual.NOMBRE;
+                document.getElementById('monto-total').textContent = formatearMoneda(propuestaActual.MONTO_TOTAL);
+                document.getElementById('margen').textContent = `${propuestaActual.MARGEN_PORCENTAJE.toFixed(1)}%`;
+                document.getElementById('cumplimiento').textContent = `${propuestaActual.CUMPLIMIENTO_PORCENTAJE.toFixed(1)}%`;
+                document.getElementById('probabilidad').textContent = `${propuestaActual.PROBABILIDAD_PORCENTAJE.toFixed(1)}%`;
+
+                // Puntaje ponderado
+                const puntaje = (propuestaActual.MARGEN_PORCENTAJE * 0.4) +
+                                (propuestaActual.CUMPLIMIENTO_PORCENTAJE * 0.3) +
+                                (propuestaActual.PROBABILIDAD_PORCENTAJE * 0.3);
+                document.getElementById('puntaje-ponderado').textContent = puntaje.toFixed(1);
+
+                // Actualizar estado
+                actualizarBotonesEstado(propuestaActual.ESTADO);
+
+                // Licitación
+                document.getElementById('licitacion-folio').textContent = licitacionActual.FOLIO;
+                document.getElementById('licitacion-cliente').textContent = licitacionActual.CLIENTE;
+                document.getElementById('licitacion-presupuesto').textContent = formatearMoneda(licitacionActual.PRESUPUESTO);
+                document.getElementById('licitacion-cierre').textContent = new Date(licitacionActual.FECHA_CIERRE).toLocaleDateString('es-MX');
+                document.getElementById('licitacion-descripcion').textContent = licitacionActual.TITULO || licitacionActual.DESCRIPCION;
+
+                // Cargar items
+                await cargarItems();
+
+                // Cargar comparación
+                const propuestasLic = await fetch(`http://localhost:5000/api/licitaciones/${propuestaActual.CVE_LICITACION}/propuestas`);
+                const propuestasData = await propuestasLic.json();
+                mostrarComparacion(propuestasData);
+
+            } catch (error) {
+                console.error('Error:', error);
+                document.body.innerHTML = '<p style="text-align: center; color: #ff6b6b; padding: 40px;">❌ Error al cargar datos</p>';
+            }
+        }
+
+        function actualizarBotonesEstado(estadoActual) {
+            document.getElementById('btn-estado-borrador').style.opacity = estadoActual === 'borrador' ? '1' : '0.5';
+            document.getElementById('btn-estado-enviada').style.opacity = estadoActual === 'enviada' ? '1' : '0.5';
+            document.getElementById('btn-estado-descartada').style.opacity = estadoActual === 'descartada' ? '1' : '0.5';
+        }
+
+        async function cargarItems() {
+            try {
+                const response = await fetch(`http://localhost:5000/api/propuestas/${propuestaActual.CVE_PROPUESTA}/items`);
+                const items = await response.json();
+                
+                const container = document.getElementById('items-container');
+                
+                if (items.length === 0) {
+                    container.innerHTML = '<p style="color: rgba(255, 255, 255, 0.4); text-align: center;">No hay items agregados</p>';
+                    document.getElementById('total-items').textContent = formatearMoneda(0);
+                    return;
+                }
+
+                let totalGeneral = 0;
+                let html = '';
+                
+                items.forEach(item => {
+                    totalGeneral += item.SUBTOTAL;
+                    html += `
+                        <div style="background: rgba(255, 255, 255, 0.02); padding: 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.1); display: flex; justify-content: space-between; align-items: center;">
+                            <div style="flex: 1;">
+                                <p style="color: white; font-weight: 600; margin: 0; font-size: 14px;">${item.DESCRIPCION}</p>
+                                <p style="color: rgba(255, 255, 255, 0.6); font-size: 12px; margin: 4px 0 0 0;">
+                                    ${item.CANTIDAD} ${item.UNIDAD} × ${formatearMoneda(item.PRECIO_UNITARIO)}
+                                </p>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 12px; min-width: 200px;">
+                                <p style="color: #6ba3d8; font-weight: 600; min-width: 100px; text-align: right;">${formatearMoneda(item.SUBTOTAL)}</p>
+                                <button onclick="eliminarItem(${item.CVE_ITEM})" style="padding: 4px 12px; background: rgba(255, 68, 68, 0.15); border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s;">ELIMINAR</button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                document.getElementById('total-items').textContent = formatearMoneda(totalGeneral);
+                
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function agregarItem() {
+            const descripcion = document.getElementById('input-descripcion').value.trim();
+            const unidad = document.getElementById('input-unidad').value.trim() || 'pza';
+            const cantidad = parseFloat(document.getElementById('input-cantidad').value) || 0;
+            const unitario = parseFloat(document.getElementById('input-unitario').value) || 0;
+
+            if (!descripcion || cantidad <= 0 || unitario <= 0) {
+                alert('❌ Completa todos los campos correctamente');
+                return;
+            }
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/propuestas/${propuestaActual.CVE_PROPUESTA}/items`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        descripcion,
+                        cantidad,
+                        unitario,
+                        unidad
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('✅ Item agregado');
+                    document.getElementById('input-descripcion').value = '';
+                    document.getElementById('input-cantidad').value = '1';
+                    document.getElementById('input-unitario').value = '0';
+                    await cargarItems();
+                } else {
+                    alert(`❌ Error: ${data.error}`);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error al agregar item');
+            }
+        }
+
+        async function eliminarItem(itemId) {
+            if (!confirm('¿Eliminar este item?')) return;
+
+            try {
+                const response = await fetch(`http://localhost:5000/api/propuestas/${propuestaActual.CVE_PROPUESTA}/items/${itemId}`, {
+                    method: 'DELETE'
+                });
+
+                if (response.ok) {
+                    alert('✅ Item eliminado');
+                    await cargarItems();
+                } else {
+                    alert('❌ Error al eliminar');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error');
+            }
+        }
+
+        function mostrarComparacion(propuestas) {
+            const container = document.getElementById('comparacion-container');
+            
+            if (propuestas.length === 0) {
+                container.innerHTML = '<p style="color: rgba(255, 255, 255, 0.4);">No hay otras propuestas para comparar</p>';
+                return;
+            }
+
+            // Ordenar por puntaje
+            const propuestasConPuntaje = propuestas.map(p => ({
+                ...p,
+                puntaje: (p.MARGEN_PORCENTAJE * 0.4) + (p.CUMPLIMIENTO_PORCENTAJE * 0.3) + (p.PROBABILIDAD_PORCENTAJE * 0.3)
+            })).sort((a, b) => b.puntaje - a.puntaje);
+
+            container.innerHTML = propuestasConPuntaje.map((prop, index) => {
+                const esMejor = index === 0;
+                const esActual = prop.NOMBRE === propuestaActual.NOMBRE;
+                
+                return `
+                    <div style="background: ${esActual ? 'rgba(90, 159, 212, 0.05)' : 'rgba(255, 255, 255, 0.02)'}; padding: 15px; border-radius: 8px; border: 1px solid ${esActual ? 'rgba(90, 159, 212, 0.3)' : 'rgba(255, 255, 255, 0.1)'};">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="color: white; font-weight: 600; margin: 0; font-size: 1rem;">${esMejor ? '' : ''}${prop.NOMBRE} ${esActual ? '(Esta propuesta)' : ''}</p>
+                                <p style="color: rgba(255, 255, 255, 0.6); font-size: 13px; margin: 5px 0 0 0;">${formatearMoneda(prop.MONTO_TOTAL)}</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="color: #6ba3d8; font-size: 1.5rem; font-weight: 700; margin: 0;">${prop.puntaje.toFixed(1)}</p>
+                                <p style="color: rgba(255, 255, 255, 0.6); font-size: 11px; margin: 0; text-transform: uppercase;">Puntaje</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function cambiarEstado(nuevoEstado) {
+            alert(`✅ Estado actualizado a: ${nuevoEstado}`);
+            actualizarBotonesEstado(nuevoEstado);
+            propuestaActual.ESTADO = nuevoEstado;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            if (!usuario.nombre) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const botonPerfil = document.getElementById('navbar-perfil-btn');
+            if (botonPerfil) {
+                botonPerfil.textContent = `👤 ${usuario.nombre} ${usuario.apellido}`;
+            }
+
+            cargarPropuesta();
+        });
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .navbar-link:hover,
+        .navbar-link.active {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+        .navbar-perfil-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .navbar-perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .main-content {
+            margin-top: 90px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .header-section {
+            margin-bottom: 40px;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: white;
+            margin: 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            color-scheme: dark;
+        }
+    </style>
+</body>
+</html>

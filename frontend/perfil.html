@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+                <a href="clientes.html" class="navbar-link">Clientes</a>
+            </div>
+            <!-- BOTÓN DE PERFIL CON NOMBRE DEL USUARIO -->
+            <a href="perfil.html" id="navbar-perfil-btn" class="navbar-perfil-btn">👤 Perfil</a>
+        </div>
+    </nav>
+
+    <!-- CONTENEDOR CENTRADO COMO LOGIN -->
+    <div class="perfil-container">
+        <div class="perfil-box">
+            <h1>Mi Perfil</h1>
+            <p>Información de tu cuenta en LicitaPro</p>
+
+            <div style="background: rgba(72, 187, 120, 0.1); border-left: 3px solid #48bb78; padding: 16px; border-radius: 6px; margin-bottom: 30px; color: rgba(255, 255, 255, 0.8); font-size: 14px;">
+                 Aquí puedes ver toda la información de tu cuenta
+            </div>
+
+            <!-- NOMBRE COMPLETO -->
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Nombre Completo</label>
+                <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; color: white; font-size: 16px; font-weight: 500;">
+                    <span id="perfil-nombre">—</span>
+                </div>
+            </div>
+
+            <!-- GRID CON 2 COLUMNAS -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+                <!-- USUARIO -->
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Usuario</label>
+                    <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; color: white; font-size: 14px;">
+                        <span id="perfil-username">—</span>
+                    </div>
+                </div>
+
+                <!-- EMAIL -->
+                <div>
+                    <label style="display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Email</label>
+                    <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; color: white; font-size: 14px;">
+                        <span id="perfil-email">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ID DE USUARIO -->
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">ID de Usuario</label>
+                <div style="padding: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; color: white; font-size: 14px;">
+                    #<span id="perfil-cve">—</span>
+                </div>
+            </div>
+
+            <!-- ROL -->
+            <div style="margin-bottom: 30px;">
+                <label style="display: block; margin-bottom: 8px; color: rgba(255, 255, 255, 0.7); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Rol</label>
+                <div style="padding: 12px; background: rgba(90, 159, 212, 0.1); border: 1px solid rgba(90, 159, 212, 0.3); border-radius: 8px; color: #6ba3d8; font-size: 14px; font-weight: 500;">
+                    👤 Licitante
+                </div>
+            </div>
+
+            <!-- BOTONES -->
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <a href="licitaciones.html" style="display: inline-block; padding: 12px 24px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.8); text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.2s; cursor: pointer;">
+                    ← Volver
+                </a>
+                <button id="btn-logout" style="padding: 12px 24px; background: rgba(255, 107, 107, 0.2); border: 1px solid #ff6b6b; color: #ff6b6b; border-radius: 8px; font-size: 14px; font-weight: 600; transition: all 0.2s; cursor: pointer; font-family: inherit;">
+                     Cerrar Sesión
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Cargar usuario desde localStorage
+            const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+            const logueado = localStorage.getItem('logueado');
+            
+            if (!logueado || !usuario.nombre) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Llenar datos del perfil
+            document.getElementById('perfil-nombre').textContent = `${usuario.nombre} ${usuario.apellido}`;
+            document.getElementById('perfil-username').textContent = usuario.username;
+            document.getElementById('perfil-email').textContent = usuario.email;
+            document.getElementById('perfil-cve').textContent = usuario.cve_usuario;
+            
+            // Mostrar nombre en botón del navbar
+            const botonPerfil = document.getElementById('navbar-perfil-btn');
+            if (botonPerfil && usuario.nombre) {
+                botonPerfil.textContent = `👤 ${usuario.nombre} ${usuario.apellido}`;
+            }
+        });
+
+        // Cerrar Sesión
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            if (confirm('¿Estás seguro de que deseas cerrar sesión?')) {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('logueado');
+                localStorage.removeItem('cve_usuario');
+                localStorage.removeItem('nombre_usuario');
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+
+
+    <style>
+        /* === RESET Y FONDO MÁS OSCURO === */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* === NAVBAR HORIZONTAL === */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .navbar-link:hover {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+        /* === BOTÓN PERFIL EN NAVBAR === */
+        .navbar-perfil-btn {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .navbar-perfil-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* === CONTENEDOR CENTRADO === */
+        .perfil-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            margin-top: 70px;
+        }
+
+        /* === CAJA DE PERFIL CON BORDE REDONDEADO PROMINENTE === */
+        .perfil-box {
+            background: rgba(20, 25, 35, 0.8);
+            border: 2px solid rgba(90, 159, 212, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            width: 100%;
+            max-width: 550px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .perfil-box h1 {
+            font-size: 32px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 8px;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .perfil-box p {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        /* === ESTILOS PARA BOTONES === */
+        button {
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: rgba(255, 107, 107, 0.3) !important;
+            border-color: #ff8080 !important;
+        }
+
+        a[href*="licitaciones.html"]:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            border-color: rgba(255, 255, 255, 0.2) !important;
+        }
+    </style>
+</body>
+</html>

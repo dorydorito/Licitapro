@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Licitación - LicitaPro</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- NAVBAR HORIZONTAL -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-logo">Licitapro</a>
+            <div class="navbar-menu">
+                <a href="licitaciones.html" class="navbar-link">Licitaciones</a>
+                <a href="propuestas.html" class="navbar-link">Propuestas</a>
+                <a href="evaluacion.html" class="navbar-link">Evaluación</a>
+                <a href="clientes.html" class="navbar-link">Clientes</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- HEADER CON BOTÓN ATRÁS -->
+            <div class="detail-header">
+                <a href="licitaciones.html" class="back-button">← Volver</a>
+                <h1 class="page-title" id="titulo">Cargando...</h1>
+                <button class="action-button" onclick="crearPropuesta()">+ Crear Propuesta</button>
+            </div>
+
+            <!-- INFORMACIÓN GENERAL -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Información General</h2>
+                </div>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <label>Folio</label>
+                        <p id="folio">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Cliente</label>
+                        <p id="cliente">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Sector</label>
+                        <p id="sector">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Presupuesto</label>
+                        <p id="presupuesto">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Fecha de Cierre</label>
+                        <p id="fechaCierre">-</p>
+                    </div>
+                    <div class="info-item">
+                        <label>Estado</label>
+                        <p id="estado">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DESCRIPCIÓN -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Descripción</h2>
+                </div>
+                <div class="description-content">
+                    <p id="descripcion">-</p>
+                </div>
+            </div>
+
+            <!-- REQUISITOS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Requisitos</h2>
+                </div>
+                <div id="requisitos-container">
+                    <p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Cargando requisitos...</p>
+                </div>
+            </div>
+
+            <!-- JUNTAS DE ACLARACIÓN -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Juntas de Aclaración</h2>
+                </div>
+                <div id="juntas-container">
+                    <p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Cargando juntas...</p>
+                </div>
+            </div>
+
+            <!-- PROPUESTAS ASOCIADAS -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>Propuestas Recibidas</h2>
+                </div>
+                <div id="propuestas-container">
+                    <p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Cargando propuestas...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 Licitapro</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+
+        // Obtener ID de la URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const licitacionId = urlParams.get('id');
+
+        function formatearFecha(fecha) {
+            if (!fecha) return 'N/A';
+            const date = new Date(fecha);
+            return date.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        function formatearMoneda(monto) {
+            if (!monto) return '$0';
+            return new Intl.NumberFormat('es-MX', {
+                style: 'currency',
+                currency: 'MXN',
+                minimumFractionDigits: 0
+            }).format(monto);
+        }
+
+        function calcularEstado(fechaCierre) {
+            if (!fechaCierre) return '<span class="estado-abierta">abierta</span>';
+            
+            const hoy = new Date();
+            const cierre = new Date(fechaCierre);
+            const diferencia = Math.ceil((cierre - hoy) / (1000 * 60 * 60 * 24));
+            
+            if (diferencia < 0) {
+                return '<span class="estado-cerrada">CERRADA</span>';
+            }
+            if (diferencia === 0) {
+                return '<span class="estado-urgente">CIERRA HOY</span>';
+            }
+            if (diferencia <= 7) {
+                return `<span class="estado-proximo">cierra en ${diferencia} días</span>`;
+            }
+            return '<span class="estado-abierta">abierta</span>';
+        }
+
+        async function cargarDetalles() {
+            try {
+                // Cargar licitación
+                const response = await fetch(`${API_URL}/licitaciones/${licitacionId}`);
+                const licitacion = await response.json();
+                
+                document.getElementById('titulo').textContent = licitacion.TITULO || licitacion.FOLIO;
+                document.getElementById('folio').textContent = licitacion.FOLIO || 'N/A';
+                document.getElementById('cliente').textContent = licitacion.CLIENTE_ALIAS || licitacion.CLIENTE || 'N/A';
+                document.getElementById('sector').textContent = licitacion.SECTOR || 'N/A';
+                document.getElementById('presupuesto').textContent = formatearMoneda(licitacion.PRESUPUESTO);
+                document.getElementById('fechaCierre').textContent = formatearFecha(licitacion.FECHA_CIERRE);
+                document.getElementById('estado').innerHTML = calcularEstado(licitacion.FECHA_CIERRE);
+                document.getElementById('descripcion').textContent = licitacion.DESCRIPCION || 'Sin descripción disponible';
+
+                // Cargar requisitos
+                cargarRequisitos();
+                
+                // Cargar juntas de aclaración
+                cargarJuntas();
+                
+                // Cargar propuestas
+                cargarPropuestas();
+
+                console.log('✅ Licitación cargada:', licitacion);
+                
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('titulo').textContent = 'Error al cargar';
+            }
+        }
+
+        async function cargarRequisitos() {
+            try {
+                const response = await fetch(`${API_URL}/licitaciones/${licitacionId}/requisitos`);
+                const requisitos = await response.json();
+                
+                const container = document.getElementById('requisitos-container');
+                
+                if (!requisitos || requisitos.length === 0) {
+                    container.innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">No hay requisitos registrados</p>';
+                    return;
+                }
+
+                let html = '<ul style="padding: 20px; color: rgba(255,255,255,0.8);">';
+                requisitos.forEach(req => {
+                    html += `<li style="margin-bottom: 12px; padding-left: 20px; list-style: disc;">
+                        ${req.DESCRIPCION || 'Sin descripción'}
+                    </li>`;
+                });
+                html += '</ul>';
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando requisitos:', error);
+                document.getElementById('requisitos-container').innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Error al cargar requisitos</p>';
+            }
+        }
+
+        async function cargarJuntas() {
+            try {
+                const response = await fetch(`${API_URL}/licitaciones/${licitacionId}/juntas`);
+                const juntas = await response.json();
+                
+                const container = document.getElementById('juntas-container');
+                
+                if (!juntas || juntas.length === 0) {
+                    container.innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">No hay juntas de aclaración registradas</p>';
+                    return;
+                }
+
+                let html = '<div style="padding: 20px;">';
+                juntas.forEach(junta => {
+                    const fecha = formatearFecha(junta.FECHA);
+                    html += `<div style="margin-bottom: 20px; padding: 16px; background: rgba(255,255,255,0.02); border-left: 3px solid #6ba3d8; border-radius: 4px;">
+                        <p style="margin: 0 0 8px 0; color: #6ba3d8; font-weight: 600;">${fecha} - ${junta.HORA || 'Hora no especificada'}</p>
+                        <p style="margin: 0; color: rgba(255,255,255,0.8);">${junta.DESCRIPCION || 'Sin descripción'}</p>
+                    </div>`;
+                });
+                html += '</div>';
+                
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando juntas:', error);
+                document.getElementById('juntas-container').innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Error al cargar juntas</p>';
+            }
+        }
+
+        async function cargarPropuestas() {
+            try {
+                const response = await fetch(`${API_URL}/licitaciones/${licitacionId}/propuestas`);
+                const propuestas = await response.json();
+                
+                const container = document.getElementById('propuestas-container');
+                
+                if (!propuestas || propuestas.length === 0) {
+                    container.innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">No hay propuestas recibidas aún</p>';
+                    return;
+                }
+
+                let html = '<div style="overflow-x: auto;"><table style="width: 100%; padding: 20px;">';
+                html += '<thead><tr style="border-bottom: 1px solid rgba(255,255,255,0.1);"><th style="text-align: left; padding: 12px; color: rgba(255,255,255,0.7); font-weight: 600;">Nombre</th><th style="text-align: left; padding: 12px; color: rgba(255,255,255,0.7); font-weight: 600;">Monto</th><th style="text-align: left; padding: 12px; color: rgba(255,255,255,0.7); font-weight: 600;">Margen</th><th style="text-align: left; padding: 12px; color: rgba(255,255,255,0.7); font-weight: 600;">Cumplimiento</th></tr></thead>';
+                
+                html += '<tbody>';
+                propuestas.forEach(prop => {
+                    html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);"><td style="padding: 12px; color: rgba(255,255,255,0.8);">${prop.NOMBRE || 'N/A'}</td><td style="padding: 12px; color: rgba(255,255,255,0.8);">${formatearMoneda(prop.MONTO_TOTAL)}</td><td style="padding: 12px; color: rgba(255,255,255,0.8);">${prop.MARGEN_PORCENTAJE || 0}%</td><td style="padding: 12px; color: rgba(255,255,255,0.8);">${prop.CUMPLIMIENTO_PORCENTAJE || 0}%</td></tr>`;
+                });
+                
+                html += '</tbody></table></div>';
+                container.innerHTML = html;
+            } catch (error) {
+                console.error('Error cargando propuestas:', error);
+                document.getElementById('propuestas-container').innerHTML = '<p style="color: rgba(255,255,255,0.5); text-align: center; padding: 20px;">Error al cargar propuestas</p>';
+            }
+        }
+
+        function crearPropuesta() {
+            window.location.href = `crear_propuesta.html?licitacion_id=${licitacionId}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!licitacionId) {
+                document.getElementById('titulo').textContent = 'Error: No se especificó ID de licitación';
+                return;
+            }
+            cargarDetalles();
+        });
+    </script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #050a0f;
+            color: white;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #0a0f17 0%, #131820 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            z-index: 1000;
+            height: 70px;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .navbar-menu {
+            display: flex;
+            gap: 30px;
+        }
+
+        .navbar-link {
+            color: rgba(255, 255, 255, 0.6);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+
+        .navbar-link:hover {
+            color: white;
+            border-bottom-color: #5a9fd4;
+        }
+
+        .main-content {
+            margin-top: 90px;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .detail-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            gap: 20px;
+        }
+
+        .back-button {
+            color: #6ba3d8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-button:hover {
+            color: #8ab5e0;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .action-button {
+            background: #6ba3d8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-button:hover {
+            background: #8ab5e0;
+            transform: translateY(-2px);
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .card-header h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-item label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            font-weight: 600;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-item p {
+            font-size: 16px;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .description-content {
+            padding: 20px;
+            line-height: 1.6;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .estado-abierta {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 13px;
+        }
+
+        .estado-proximo {
+            background: rgba(255, 193, 7, 0.15);
+            color: #ffc107;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .estado-urgente {
+            background: rgba(255, 68, 68, 0.15);
+            color: #ff6b6b;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .estado-cerrada {
+            background: rgba(100, 100, 100, 0.15);
+            color: #aaa;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+    </style>
+</body>
+</html>
